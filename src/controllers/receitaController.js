@@ -247,3 +247,115 @@ export const deletarReceita = async (request, response) => {
         res.status(500).json({ mensagem: 'Erro interno do servidor ao deletar uma receita' });
     }
 };
+
+//ROTAS DE IMAGENS
+export const cadastrarImagemReceita = async (request, response) => {
+  const { id } = request.params;
+  const { filename, path } = request.file;
+
+  if (!id) {
+    response.status(400).json({ mensagem: "O Id é obrigatório" });
+    return;
+  }
+
+  try {
+    const receita = await receitaModel.findByPk(id);
+
+    if (!receita) {
+      response.status(404).json({ mensagem: "Receita não existe" });
+      return;
+    }
+
+    receita.imagem_receita = filename;
+    receita.imagem_url = path;
+
+    await receita.save();
+
+    response.status(200).json({ mensagem: "Imagem cadastrada", receita });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ mensagem: "Erro interno ao cadastrar imagem da receita" });
+  }
+};
+
+export const buscarImagemReceita = async (request, response) => {
+  const { filename } = request.params;
+
+  if (!filename) {
+    response.status(400).json({ mensagem: "parâmetro filename é obrigatório" });
+    return;
+  }
+
+  try {
+    const receita = await receitaModel.findOne({
+      where: {
+        imagem_receita: filename,
+      },
+    });
+
+    if (!receita) {
+      response.status(404).json({ mensagem: "Receita não encontrada" });
+      return;
+    }
+
+    const caminhoImagem = path.join(__dirname, "../../public/receitas", filename);
+
+    //validação
+
+    response.status(200).sendFile(caminhoImagem);
+  } catch (error) {
+    console.log(error)
+    response.status(500).json({mensagem: "Erro interno ao buscar imagem da receita"})
+  }
+};
+
+export const deletarImagemReceita = async (request, response) => {
+  const { id } = request.params;
+
+  //validar a informação
+  if (!id) {
+    response.status(400).json({ mensagem: "O ID é obrigatório" });
+    return;
+  }
+
+  try {
+    const receita = await receitaModel.findByPk(id);
+    const imagemURLDaReceita = receita.imagem_url
+    console.log(imagemURLDaReceita)
+    if (!receita) {
+      response.status(404).json({ mensagem: "Receita não encontrado" });
+      return;
+    }
+
+    if (receita.imagem_receita === "filename") {
+      response.status(500).json({ mensagem: "Essa receita não possui imagem" });
+      return;
+    }
+
+    if (imagemURLDaReceita === "caminhoDaImagem"){
+      response.status(404).json({mensagem: "Essa receita não pode deletar a imagem"})
+      return
+    }
+
+    const caminhoDaImagemNaPastaPublic = path.join(
+      __dirname,
+      "../../public/receitas",
+      receita.imagem_capa
+    );
+
+    if (existsSync(caminhoDaImagemNaPastaPublic)) {
+      unlinkSync(caminhoDaImagemNaPastaPublic);
+    }
+
+    receita.imagem_receita = "filename";
+    receita.imagem_url = "caminhoDaImagem" ; 
+
+
+    await receita.save()
+    response.status(200).json({mensagem:"Imagem da receita removida"})
+
+  } catch (error) {
+    console.log(error)
+    response.status(500).json({mensagem: "Erro interno do servidor ao deletar a imagem da receita"})
+  }
+};

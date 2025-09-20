@@ -2,6 +2,8 @@ import express from  "express";
 import cors from "cors";
 import {conn} from "./config/sequelize.js"
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 //Tabelas 
 import "./models/associacoes.js";
@@ -11,6 +13,9 @@ import chefRoutes from "./routes/chefRoutes.js"
 import receitaRoutes from "./routes/receitaRoutes.js"
 
 const app = express();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 app.use(
     cors({
@@ -28,6 +33,10 @@ conn
     console.log("Banco de dados conectado 😎");
   })
   .catch((error) => console.log(error));
+
+app.use(express.urlencoded({extended: true})) 
+
+app.use("/public", express.static(path.join(__dirname, '../public')))
 
 //Usando as rotas
 app.use("/api/chefs", chefRoutes);

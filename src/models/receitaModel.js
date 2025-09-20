@@ -22,11 +22,11 @@ const receitaModel = conn.define(
             type: DataTypes.STRING,
             allowNull: false
         },
-        modoPreparo:{
+        modo_preparo:{
             type: DataTypes.STRING,
             allowNull: false
         },
-        tempoPreparo:{
+        tempo_preparo:{
             type: DataTypes.INTEGER,
             allowNull: false
         },

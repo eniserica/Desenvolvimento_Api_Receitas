@@ -100,7 +100,7 @@ export const cadastrarReceita = async (request, response) => {
         response.status(500).json({ mensagem: "Erro interno do servidor ao cadastrar receita " });
     }
 };
-
+  
 export const buscarReceita = async (request, response) => {
     const { id } = request.params
 

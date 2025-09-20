@@ -32,7 +32,14 @@ export const registrarUsuario = async (request, response) => {
         return
     }
 
-    
+    const usuarioExistente = await usuarioModel.findOne({ 
+        where: { email } 
+    });
+
+    if (usuarioExistente) {
+        response.status(409).json({ mensagem: "Email já cadastrado" });
+        return
+    }
     const salt = bcrypt.genSaltSync(12);
     const senhaCrypt = bcrypt.hashSync(senha, salt);
 
@@ -67,7 +74,8 @@ export const buscarUsuario = async (request, response) => {
 
   try {
     const usuario = await usuarioModel.findOne({
-      where: { id }
+      where: { id },
+      attributes: { exclude: ["senha"] },
     });
 
     if (!usuario) {
@@ -101,7 +109,7 @@ export const buscarTodos = async (request, response) => {
 
 // PUT    /api/usuarios/perfil    - Atualizar perfil
 export const editarPerfilUsuario = async (request, response) => {
-    const {id} = request.params
+    const {id} = request.usuario?.id
     const {nome, senha, email} = request.body
 
     if(!id){

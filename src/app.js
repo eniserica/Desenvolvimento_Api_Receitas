@@ -8,6 +8,8 @@ import "./models/associacoes.js";
 
 //Rotas 
 import chefRoutes from "./routes/chefRoutes.js"
+import receitaRoutes from "./routes/receitaRoutes.js"
+
 const app = express();
 
 app.use(
@@ -29,6 +31,8 @@ conn
 
 //Usando as rotas
 app.use("/api/chefs", chefRoutes);
+app.use("/api/receitas", receitaRoutes);
+
 app.get("/", (request, response)=>{
     response.status(200).json({mensagem: "Olá, Mundo"})
 })

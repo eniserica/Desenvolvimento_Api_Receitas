@@ -7,8 +7,6 @@
    DELETE /api/receitas/:id        - Deletar receita
  */ 
 
-
-
 import { request } from "express";
 import receitaModel from "../models/receitaModel.js";
 
@@ -22,7 +20,7 @@ export const cadastrarReceita = async (request, response) => {
         porcoes,
         dificuldade,
         chefs_id
-    } = req.body;
+    } = request.body;
 
     // Validações 
     if (!titulo) {
@@ -96,10 +94,10 @@ export const cadastrarReceita = async (request, response) => {
 
     try {
         const novaReceita = await receitaModel.create(receita);
-        res.status(200).json(novaReceita);
+        response.status(200).json(novaReceita);
     } catch (error) {
         console.log(error);
-        res.status(500).json({ mensagem: "Erro interno do servidor ao cadastrar receita " });
+        response.status(500).json({ mensagem: "Erro interno do servidor ao cadastrar receita " });
     }
 };
 
@@ -149,146 +147,103 @@ export const buscarTodasReceitas = async (request, response) => {
     };
 };
 
-export const buscarReceitaChef = async (req, res) => {
-    const { chefs_id, titulo, dificuldade, tempoMin, tempoMax } = req.query;
+
+export const buscarReceitaChef = async (request, response) => {
+    const { chefs_id } = request.query;
+
+    if (!chefs_id) {
+        response.status(400).json({ 
+            mensagem: "Parametro chefs_id incorreto" 
+        });
+        return 
+    }
 
     try {
-        if (!chefs_id) {
-            return res.status(400).json({ mensagem: "ID do chef não fornecido" });
-        }
-
-        const where = { chefs_id };
-
-        if (titulo) {
-            where.titulo = { [Op.like]: `%${titulo}%` };
-        }
-
-        if (dificuldade) {
-            where.dificuldade = dificuldade;
-        }
-
-        if (tempoMin || tempoMax) {
-            where.tempoPreparo = {};
-            if (tempoMin) where.tempoPreparo[Op.gte] = tempoMin;
-            if (tempoMax) where.tempoPreparo[Op.lte] = tempoMax;
-        }
-
         const receitas = await receitaModel.findAll({
-            where,
-            order: [["titulo", "ASC"]] // Ordenação opcional
+            where: { chefs_id }
         });
 
         if (receitas.length === 0) {
-            return res.status(404).json({ mensagem: "Nenhuma receita encontrada com os filtros fornecidos" });
+            response.status(404).json({ 
+                mensagem: "Nenhuma receita encontrada para este chef" 
+            }); return 
         }
 
-        res.status(200).json(receitas);
-
+        response.status(200).json(receitas);
     } catch (error) {
-        console.error("Erro ao buscar receitas por chef:", error);
-        res.status(500).json({ mensagem: "Erro interno do servidor" });
+        console.error(error);
+        res.status(500).json({ mensagem: "Erro interno do servidor ao buscar receita por chef" });
     }
 };
 
-export const atualizarReceita = async (req, res) => {
-    const { id } = req.params
-    const { titulo, descricao, ingredientes, modoPreparo, tempoPreparo, porcoes, dificuldade, chefs_id } = req.body
+export const atualizarReceita = async (request, response) => {
+    const { id } = request.params
+    const { titulo, descricao, ingredientes, modo_preparo, tempo_preparo, porcoes, dificuldade, chefs_id } = request.body
 
     try {
 
-        const receitas = await receitaModel.findByPk(id)
+        const receitaSelecionada = await receitaModel.findOne({where: {id}})
 
-
-        if (!titulo) {
-            res.status(400).json({
-                error: "preencha o campo titulo",
-                mensagem: "Erro de campo"
-            })
-            return
-        }
-
-        if (!descricao) {
-            res.status(400).json({
-                error: "preencha o campo descricao",
-                mensagem: "Erro de campo"
-            })
-            return
-        }
-        if (!modoPreparo) {
-            res.status(400).json({
-                error: "preencha o campo modo de preparo",
-                mensagem: "Erro de campo"
-            })
-            return
-        }
-        if (!tempoPreparo) {
-            res.status(400).json({
-                error: "preencha o campo tempo experiencia",
-                mensagem: "Erro de campo"
+        if(!receitaSelecionada){
+            response.status(404).json({
+                mensagem: "Receita nao encontrada"
             })
         }
-        if (!dificuldade) {
-            res.status(400).json({
-                error: "preencha o campo dificuldades",
-                mensagem: "Erro de campo"
-            })
-            return
+
+        if(titulo !== undefined){
+            receitaSelecionada.titulo = titulo 
         }
-        if (!chefs_id) {
-            res.status(400).json({
-                error: "preencha o campo chef id",
-                mensagem: "Erro de campo"
-            })
-            return
+        if(descricao !== undefined){
+            receitaSelecionada.descricao = descricao 
         }
-        if (!porcoes) {
-            res.status(400).json({
-                error: "preencha o campo porcoes",
-                mensagem: "Erro de campo"
-            })
-            return
+        if(ingredientes !== undefined){
+            receitaSelecionada.ingredientes = ingredientes 
+        }
+        if(modo_preparo !== undefined){
+            receitaSelecionada.modo_preparo = modo_preparo 
+        }
+        if(tempo_preparo !== undefined){
+            receitaSelecionada.tempo_preparo = tempo_preparo 
+        }
+        if(porcoes !== undefined){
+            receitaSelecionada.porcoes = porcoes 
+        }
+        if(dificuldade !== undefined){
+            receitaSelecionada.dificuldade = dificuldade 
+        }
+        if(chefs_id !== undefined){
+            receitaSelecionada.chefs_id = chefs_id 
         }
 
-        receitas.titulo = titulo
-        receitas.descricao = descricao
-        receitas.ingredientes = ingredientes
-        receitas.modoPreparo = modoPreparo
-        receitas.tempoPreparo = tempoPreparo
-        receitas.porcoes = porcoes
-        receitas.dificuldade = dificuldade
-        receitas.chefs_id = chefs_id
-
-        await receitas.save()
-
-        res.status(200).json(receitas)
-
+        await receitaSelecionada.save()
+        response.status(200).json({mensagem: "Receita atualizada com sucesso!"})
     } catch (error) {
         console.log(error)
-        res.status(500).json({ mensagem: "Internal server error" })
+        res.status(500).json({ mensagem: "Erro interno do servidor ao atualizar uma receita" })
     }
 };
 
-export const deletarReceita = async (req, res) => {
-    const { id } = req.params
+export const deletarReceita = async (request, response) => {
+    const { id } = request.params
 
     try {
 
         const receitas = await receitaModel.findByPk(id)
 
         if (!id) {
-            return res.status(400).json({ mensagem: 'id invalido' })
+            response.status(400).json({ mensagem: 'Parametro ID incorreto' })
+            return 
         }
 
 
-        await receitasModel.destroy({
+        await receitaModel.destroy({
             where: { id: receitas.id }
         });
 
-        res.status(204).send();
-        console.log(`receita com id ${id} deletado com sucesso!👍`)
+        response.status(204).send();
 
     } catch (error) {
-        console.error("Erro ao buscar receitas:", error);
-        res.status(500).json({ mensagem: 'Erro interno do servidor' });
+        console.error(error);
+        res.status(500).json({ mensagem: 'Erro interno do servidor ao deletar uma receita' });
     }
 };

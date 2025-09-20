@@ -4,7 +4,7 @@ import {conn} from "./config/sequelize.js"
 
 
 //Tabelas 
-import chefModel from "./models/chefModels.js";
+import "./models/associacoes.js";
 
 //Rotas 
 import chefRoutes from "./routes/chefRoutes.js"

@@ -1,5 +1,6 @@
-import { usuarioModel } from "../models/usuarioModel.js"
+import usuarioModel from "../models/usuarioModel.js"
 import bcrypt from 'bcryptjs'
+
 import { request } from "node:http";
 import { response } from "express";
 
@@ -84,7 +85,6 @@ export const buscarUsuario = async (request, response) => {
   }
 };
 
-
 export const buscarTodos = async (request, response) => {
     try {
         
@@ -96,5 +96,66 @@ export const buscarTodos = async (request, response) => {
         console.log(error)
         response.status(500).json({mensagem: "internal server error"})
         
+    }
+}
+
+// PUT    /api/usuarios/perfil    - Atualizar perfil
+export const editarPerfilUsuario = async (request, response) => {
+    const {id} = request.params
+    const {nome, senha, email} = request.body
+
+    if(!id){
+        response.status(400).json({
+            erro: "Parametro ID incorreto",
+            mensagem:"ID é obrigatório"
+        })
+        return
+    }
+
+    try {
+        const usuario = await usuarioModel.findByPk(id)
+
+        if(!usuario){
+            response.status(404).json({mensagem:"Usuário não encontrado"})
+            return
+        }
+
+        if(nome !== undefined){
+            usuario.nome = nome
+        }
+       
+
+        if(email !== undefined){
+            usuario.email = email
+        }
+
+        if(senha !== undefined){
+            usuario.senha = senha
+        }
+
+        await usuario.save()
+        response.status(200).json({mensagem:"Usuário atualizado"})
+    } catch (error) {
+        console.log(error)
+        response.status(500).json({mensagem:"Erro interno ao atualizar usuário"})
+    }
+}
+
+// GET    /api/usuarios/perfil    - Buscar perfil do usuário logado
+export const buscarPerfilLogado = async (request, response) =>{
+    try {
+        const usuario = await usuarioModel.findByPk(request.usuario.id, {
+            attributes: { exclude: ["senha"] },
+        });
+
+        if (!usuario) {
+            response.status(404).json({ mensagem: "Usuário não encontrado" });
+            return
+        }
+
+        response.status(200).json(usuario);
+    } catch (error) {
+        console.error(error);
+        response.status(500).json({ mensagem: "Erro interno do servidor ao buscar perfil do usuario" });
     }
 }

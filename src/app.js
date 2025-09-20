@@ -7,7 +7,7 @@ import {conn} from "./config/sequelize.js"
 import chefModel from "./models/chefModels.js";
 
 //Rotas 
-
+import chefRoutes from "./routes/chefRoutes.js"
 const app = express();
 
 app.use(
@@ -28,9 +28,10 @@ conn
   .catch((error) => console.log(error));
 
 //Usando as rotas
-
+app.use("/api/chefs", chefRoutes);
 app.get("/", (request, response)=>{
     response.status(200).json({mensagem: "Olá, Mundo"})
 })
+
 
 export default app; 

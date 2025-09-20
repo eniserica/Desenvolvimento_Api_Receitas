@@ -6,7 +6,7 @@
    DELETE /api/chefs/:id       - Deletar chef
  */
 
-import chefModel from "../models/chefModel.js";
+import chefModel from "../models/chefModels.js";
 
 export const cadastrarChef = async(request, response)=>{
     const {nome, biografia, especialidade, experiencia , nacionalidade } = request.body;

@@ -11,6 +11,7 @@ import "./models/associacoes.js";
 //Rotas 
 import chefRoutes from "./routes/chefRoutes.js"
 import receitaRoutes from "./routes/receitaRoutes.js"
+import usuarioRoutes from "./routes/usuarioRoutes.js"
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use("/public", express.static(path.join(__dirname, '../public')))
 //Usando as rotas
 app.use("/api/chefs", chefRoutes);
 app.use("/api/receitas", receitaRoutes);
+app.use("/api/usuarios", usuarioRoutes);
 
 app.get("/", (request, response)=>{
     response.status(200).json({mensagem: "Olá, Mundo"})

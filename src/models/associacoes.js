@@ -1,7 +1,7 @@
 
 import chefModel from "./chefModels.js";
 import receitaModel from "./receitaModel.js";
-
+import usuarioModel from "./usuarioModel.js";
 
 //Relacionamento M:N
 chefModel.belongsToMany(receitaModel,{
@@ -15,4 +15,4 @@ receitaModel.belongsToMany(chefModel,{
     otherKey: 'chef_id'
 });
 
-export { chefModel, receitaModel };
+export { chefModel, receitaModel, usuarioModel };

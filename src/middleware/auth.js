@@ -1,6 +1,6 @@
 
 import jwt from "jsonwebtoken";
-import { verificarBlacklist } from "../utils/tokenBlacklist.js";
+import { verificarBlacklist } from "../util/tokenBlackList.js";
 
 export const autenticar = (request, response, next) => {
   const token = request.headers["authorization"]?.split(" ")[1];

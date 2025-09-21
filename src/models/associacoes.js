@@ -3,6 +3,7 @@ import chefModel from "./chefModels.js";
 import receitaModel from "./receitaModel.js";
 import usuarioModel from "./usuarioModel.js";
 import favoritaModel from "./favoritaModel.js";
+import curtidaModel from "./curtidaModel.js";
 
 //Relacionamento M:N -> receita e chef
 chefModel.belongsToMany(receitaModel,{
@@ -28,4 +29,11 @@ receitaModel.belongsToMany(usuarioModel, {
     otherKey: 'usuario_id'
 });
 
-export { chefModel, receitaModel, usuarioModel, favoritaModel };
+//Relacionamento curtida
+usuarioModel.hasMany(curtidaModel, { foreignKey: "usuario_id",  });
+curtidaModel.belongsTo(usuarioModel, { foreignKey: "usuario_id" });
+
+receitaModel.hasMany(curtidaModel, { foreignKey: "receita_id" });
+curtidaModel.belongsTo(receitaModel, { foreignKey: "receita_id" });
+
+export { chefModel, receitaModel, usuarioModel, favoritaModel, curtidaModel };

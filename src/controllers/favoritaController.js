@@ -8,7 +8,7 @@ export const adicionarReceitaFavorita = async (request, response) => {
     observacoes, 
     prioridade, 
     tentativas_preparo } = request.body;
-  const {usuario_id} =  request.usuario?.id
+  const {usuario_id} =  request.usuario.id
 
   if (!receita_id) {
     response.status(400).json({ mensagem: "Campo receita_id obrigatório" });
@@ -44,7 +44,7 @@ export const adicionarReceitaFavorita = async (request, response) => {
 
 export const removerReceitaFavorita = async (request, response) => {
   const { id } = request.params;
-  const {usuario_id} = req.usuario?.id;
+  const {usuario_id} = req.usuario.id;
 
   try {
     const favorita = await favoritaModel.findOne({ where: { id, usuario_id } });
@@ -63,7 +63,7 @@ export const removerReceitaFavorita = async (request, response) => {
 };
 
 export const listarFavoritasUsuario = async (request, response) => {
-  const {usuario_id} =  request.usuario?.id;
+  const {usuario_id} =  request.usuario.id;
 
   try {
     const favoritasUsuario = await favoritaModel.findAll({
@@ -80,7 +80,7 @@ export const listarFavoritasUsuario = async (request, response) => {
 
 export const detalhesFavorita = async (request, response) => {
   const { id } = request.params;
-  const usuario_id =  request.usuario?.id
+  const usuario_id =  request.usuario.id
 
   try {
     const favorita = await favoritaModel.findOne({

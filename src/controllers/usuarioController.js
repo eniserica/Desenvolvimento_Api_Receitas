@@ -109,7 +109,7 @@ export const buscarTodos = async (request, response) => {
 
 // PUT    /api/usuarios/perfil    - Atualizar perfil
 export const editarPerfilUsuario = async (request, response) => {
-    const {id} = request.usuario?.id
+    const {id} = request.usuario.id
     const {nome, senha, email} = request.body
 
     if(!id){

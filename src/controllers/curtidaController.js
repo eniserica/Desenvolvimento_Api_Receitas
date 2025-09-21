@@ -4,7 +4,7 @@ import { Op } from "sequelize";
 
 export const curtirReceita = async (request, response) => {
   const { id: receita_id } = request.params;
-  const usuario_id = request.usuario?.id;
+  const usuario_id = request.usuario.id;
 
   try {
     const jaCurtiu = await curtidaModel.findOne({ where: { usuario_id, receita_id } });
@@ -41,7 +41,7 @@ export const removerCurtida = async (request, response) => {
 };
 
 export const listarCurtidasUsuario = async (request, response) => {
-  const usuario_id = request.usuario?.id;
+  const usuario_id = request.usuario.id;
 
   try {
     const curtidas = await curtidaModel.findAll({

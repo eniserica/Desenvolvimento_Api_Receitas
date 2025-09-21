@@ -167,3 +167,4 @@ export const buscarPerfilLogado = async (request, response) =>{
         response.status(500).json({ mensagem: "Erro interno do servidor ao buscar perfil do usuario" });
     }
 }
+

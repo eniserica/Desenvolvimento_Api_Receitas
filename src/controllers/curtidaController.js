@@ -57,3 +57,21 @@ export const listarCurtidasUsuario = async (request, response) => {
   }
 };
 
+export const receitasPopulares = async (request, response) => {
+  try {
+    const curtidas = await curtidaModel.findAll({
+      attributes: [
+        "receita_id",
+        [curtidaModel.sequelize.fn("COUNT", curtidaModel.sequelize.col("receita_id")), "totalCurtidas"]
+      ],
+      group: ["receita_id"],
+      order: [[curtidaModel.sequelize.fn("COUNT", curtidaModel.sequelize.col("receita_id")), "DESC"]],
+      include: [{ model: receitaModel }],
+    });
+
+    response.status(200).json(curtidas);
+  } catch (error) {
+    console.error(error);
+    response.status(500).json({ mensagem: "Erro interno do servidor ao mostrar receitas mais curtidasS" });
+  }
+};

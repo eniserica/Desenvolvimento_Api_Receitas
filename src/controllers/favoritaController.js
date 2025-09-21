@@ -33,6 +33,10 @@ export const adicionarReceitaFavorita = async (request, response) => {
 
     response.status(201).json(favorita);
   } catch (error) {
+    //erro na tabela 
+     if (error.name === "SequelizeUniqueConstraintError") {
+      return response.status(400).json({ mensagem: "Receita já está nos favoritos" });
+    }
     console.error(error);
     res.status(500).json({ mensagem: "Erro interno do servidor ao adicionar receita aos favoritos" });
   }

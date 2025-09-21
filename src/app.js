@@ -13,6 +13,7 @@ import chefRoutes from "./routes/chefRoutes.js"
 import receitaRoutes from "./routes/receitaRoutes.js"
 import usuarioRoutes from "./routes/usuarioRoutes.js"
 import authRoutes from "./routes/authRoutes.js"
+import curtidaRoutes from "./routes/curtidaRoutes.js"
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use("/api/chefs", chefRoutes);
 app.use("/api/receitas", receitaRoutes);
 app.use("/api/usuarios", usuarioRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/", curtidaRoutes);
 
 app.get("/", (request, response)=>{
     response.status(200).json({mensagem: "Olá, Mundo"})

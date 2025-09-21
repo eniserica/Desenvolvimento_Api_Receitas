@@ -60,3 +60,29 @@ export const verificarToken = (request, response) => {
     response.status(401).json({ valido: false, mensagem: "Token inválido ou expirado" });
   }
 };
+
+export const logout = (request, response) => {
+  const token = request.headers["authorization"]?.split(" ")[1];
+  if (token) adicionarBlacklist(token);
+  response.status(200).json({ mensagem: "Logout realizado com sucesso" });
+};
+
+export const refreshToken = (request, response) => {
+  const { refreshToken } = request.body;
+  if (!refreshToken) {
+    response.status(400).json({ mensagem: "Refresh token não fornecido" });
+    return
+  }
+
+  try {
+    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    const accessToken = jwt.sign(
+      { id: decoded.id },
+      process.env.JWT_SECRET,
+      { expiresIn: 15 * 60 }
+    );
+    response.status(200).json({ accessToken });
+  } catch (error) {
+    response.status(401).json({ mensagem: "Refresh token inválido ou expirado" });
+  }
+};
